@@ -525,3 +525,133 @@
   .ita-group-title strong { font-size: 16px; }
   .ita-group-items { padding: 0 10px 10px; }
 }
+.ita-year-group {
+  border: 1px solid #b7d8cf;
+  border-radius: 16px;
+  background: #f3f9f6;
+  overflow: hidden;
+}
+.ita-year-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  cursor: pointer;
+  list-style: none;
+}
+.ita-year-group > summary::-webkit-details-marker { display: none; }
+.ita-year-group > summary:focus-visible {
+  outline: 3px solid #bd7e22;
+  outline-offset: -3px;
+}
+.ita-year-group > summary .service-icon {
+  background: #00796b;
+  color: #fff;
+}
+.ita-year-group > summary .ita-group-title strong {
+  font-size: clamp(20px, 2.3vw, 26px);
+}
+.ita-year-group[open] > summary > .ita-group-chevron {
+  transform: rotate(180deg);
+}
+.ita-year-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 20px 20px;
+}
+@media (max-width: 640px) {
+  .ita-year-group > summary { padding: 15px 12px; gap: 10px; }
+  .ita-year-items { padding: 0 10px 10px; }
+}
+/* ITA year cards */
+.document-list:has(> .ita-year-group) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.ita-year-group {
+  border: 1px solid #c4ded6;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #ffffff 35%, #edf8f3 100%);
+  box-shadow: 0 4px 14px #174c3c0d;
+  transition: box-shadow .18s, border-color .18s;
+}
+.ita-year-group:hover {
+  border-color: #86bbaa;
+  box-shadow: 0 8px 24px #174c3c18;
+}
+.ita-year-group[open] { grid-column: 1 / -1; }
+.ita-year-group > summary {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 22px;
+  list-style: none;
+}
+.ita-year-icon {
+  width: 50px;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #00796b;
+  color: #fff;
+  box-shadow: 0 4px 10px #00796b30;
+}
+.ita-year-eyebrow {
+  color: #397467;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .03em;
+}
+.ita-year-group > summary .ita-group-title strong {
+  color: #123e35;
+  font-size: clamp(18px, 2vw, 23px);
+  line-height: 1.45;
+}
+.ita-year-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ita-year-meta > span {
+  border: 1px solid #cce4db;
+  background: #e7f4ed;
+  color: #236451;
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ita-year-hint {
+  grid-column: 1 / -1;
+  border-top: 1px solid #d6e8df;
+  padding-top: 10px;
+  color: #007467;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ita-year-open, .ita-year-group[open] .ita-year-closed { display: none; }
+.ita-year-group[open] .ita-year-open { display: inline; }
+.ita-year-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+  gap: 12px;
+  padding: 0 20px 20px;
+}
+.ita-year-items > .ita-group[open] { grid-column: 1 / -1; }
+.ita-year-items > .ita-group > summary { padding: 14px; gap: 10px; }
+.ita-year-items > .ita-group .ita-group-title strong { font-size: 16px; }
+.ita-year-items > .ita-group .service-icon { width: 42px; height: 42px; }
+.ita-year-items > .ita-group .service-icon svg { width: 22px; height: 22px; }
+.ita-group[open] > summary > .ita-group-chevron { transform: rotate(180deg); }
+@media (max-width: 640px) {
+  .ita-year-group > summary { padding: 16px; gap: 10px; }
+  .ita-year-items { padding: 0 10px 10px; }
+}

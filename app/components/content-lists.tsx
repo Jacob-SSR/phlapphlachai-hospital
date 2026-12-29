@@ -2,6 +2,7 @@
 import { useState } from "react";
 import {
   FileText,
+  CalendarDays,
   Folder,
   ChevronDown,
   Link as LinkIcon,
@@ -41,7 +42,7 @@ export function DocumentList({
     (i) =>
       (year === "ทั้งหมด" || String(i.fiscal_year) === year) &&
       (category === "ทั้งหมด" || i.category === category) &&
-      (i.title + i.category + i.body)
+      (i.title + " " + i.category + " " + i.body + " " + (i.fiscal_year ?? ""))
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
@@ -66,6 +67,11 @@ export function DocumentList({
     (a, b) => (b.year ?? 0) - (a.year ?? 0) ||
       a.category.localeCompare(b.category, "th", { numeric: true }),
   );
+
+  const yearGroups = Array.from(new Set(groups.map((group) => group.year))).map((groupYear) => ({
+    year: groupYear,
+    groups: groups.filter((group) => group.year === groupYear),
+  }));
 
   return (
     <>
@@ -100,7 +106,30 @@ export function DocumentList({
       </div>
       <p className="results">พบ {filtered.length} เอกสาร</p>
       <div className="document-list">
-        {groups.map((group) => (
+        {yearGroups.map((yearGroup) => (
+          <details
+            className="ita-year-group"
+            key={String(yearGroup.year) + ":" + Boolean(query.trim()) + ":" + year}
+            open={query.trim() || year !== "ทั้งหมด" ? true : undefined}
+          >
+            <summary>
+              <span className="ita-year-icon"><CalendarDays size={27} /></span>
+              <span className="ita-group-title">
+                <span className="ita-year-eyebrow">คลังเอกสาร ITA</span>
+                <strong>{yearGroup.year ? `ปีงบประมาณ ${yearGroup.year}` : "ไม่ระบุปี"}</strong>
+              </span>
+              <ChevronDown className="ita-group-chevron" size={22} />
+              <span className="ita-year-meta">
+                <span>{yearGroup.groups.length} หมวด</span>
+                <span>{yearGroup.groups.reduce((total, group) => total + group.items.length, 0)} เอกสาร</span>
+              </span>
+              <span className="ita-year-hint">
+                <span className="ita-year-closed">เปิดดูหมวดเอกสาร</span>
+                <span className="ita-year-open">ยุบหมวดเอกสาร</span>
+              </span>
+            </summary>
+            <div className="ita-year-items">
+        {yearGroup.groups.map((group) => (
           <details
             className="ita-group"
             key={group.key + ":" + Boolean(query.trim())}
@@ -150,6 +179,9 @@ export function DocumentList({
             </div>
           </article>
               ))}
+            </div>
+          </details>
+        ))}
             </div>
           </details>
         ))}
