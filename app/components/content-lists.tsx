@@ -9,9 +9,14 @@ import {
   Search,
   ExternalLink,
   HeartPulse,
-  Stethoscope,
+  Building2,
+  ClipboardList,
+  ChartColumn,
+  Wallet,
+  UsersRound,
 } from "lucide-react";
 import type { Content } from "@/lib/content";
+import { linkCategories, legacyLinkCategories } from "@/lib/link-categories";
 
 export function DocumentList({
   items,
@@ -200,6 +205,8 @@ export function DocumentList({
     </>
   );
 }
+const directoryIcons = [Building2, HeartPulse, ClipboardList, ChartColumn, Wallet, UsersRound];
+
 export function LinkList({
   items,
   staff,
@@ -209,58 +216,47 @@ export function LinkList({
   staff: boolean;
   onEdit: (item: Content) => void;
 }) {
+  const categories = [
+    ...linkCategories,
+    ...legacyLinkCategories.filter((category) => items.some((item) => item.category === category)),
+    ...Array.from(new Set(items.map((item) => item.category))).filter(
+      (category) => category && ![...linkCategories, ...legacyLinkCategories].some((known) => known === category),
+    ),
+  ];
   return (
     <>
       <div className="link-intro">
         <LinkIcon />
-        <p>ช่องทางสำหรับประชาชน บุคลากร และหน่วยงานที่เกี่ยวข้อง</p>
+        <p>รวมลิงก์แยกตามหมวดงานของโรงพยาบาล</p>
       </div>
-      <div className="link-groups">
-        {["สำหรับประชาชน", "สำหรับบุคลากร", "หน่วยงานที่เกี่ยวข้อง"].map(
-          (category, index) => (
-            <section className="link-group" key={category}>
-              <span className="service-icon">
-                {index === 0 ? (
-                  <HeartPulse />
-                ) : index === 1 ? (
-                  <Stethoscope />
-                ) : (
-                  <ExternalLink />
-                )}
-              </span>
-              <h2>{category}</h2>
-              {items
-                .filter((i) => i.category === category)
-                .map((item) => (
-                  <div key={item.id} className="link-entry">
-                    {!item.published && (
-                      <span className="draft-badge">ฉบับร่าง</span>
-                    )}
-                    <a
-                      href={item.external_url ?? "#"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {item.title}
-                      <ExternalLink size={15} />
-                    </a>
-                    {item.body && <p>{item.body}</p>}
-                    {staff && (
-                      <button
-                        className="inline-edit"
-                        onClick={() => onEdit(item)}
-                      >
-                        แก้ไขลิงก์
-                      </button>
-                    )}
-                  </div>
-                ))}
-              {!items.some((i) => i.category === category) && (
-                <p>ยังไม่มีลิงก์ที่เผยแพร่</p>
-              )}
+      <div className="directory-grid">
+        {categories.map((category, index) => {
+          const Icon = directoryIcons[index] ?? ExternalLink;
+          const entries = items.filter((item) => item.category === category);
+          return (
+            <section className="directory-card" key={category}>
+              <div className="directory-heading">
+                <span className="directory-icon"><Icon size={24} /></span>
+                <div>
+                  <span className="directory-number">หมวด {String(index + 1).padStart(2, "0")}</span>
+                  <h2>{category}</h2>
+                </div>
+              </div>
+              <p className="directory-count">{entries.length} ลิงก์</p>
+              {entries.map((item) => (
+                <div className="link-entry" key={item.id}>
+                  {!item.published && <span className="draft-badge">ฉบับร่าง</span>}
+                  <a href={item.external_url ?? "#"} target="_blank" rel="noopener noreferrer">
+                    {item.title} <ExternalLink size={15} />
+                  </a>
+                  {item.body && <p>{item.body}</p>}
+                  {staff && <button className="inline-edit" onClick={() => onEdit(item)}>แก้ไขลิงก์</button>}
+                </div>
+              ))}
+              {!entries.length && <p className="directory-empty">ยังไม่มีลิงก์ที่เผยแพร่</p>}
             </section>
-          ),
-        )}
+          );
+        })}
       </div>
     </>
   );
