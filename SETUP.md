@@ -17,7 +17,7 @@
 1. คัดลอก `.env.example` เป็น `.env.local` แล้วกรอกค่าตามชื่อ ห้ามใส่รหัสลับใน `NEXT_PUBLIC_*`
 2. `DATABASE_URL` ใช้ connection สำหรับแอปจากหน้า Connect ของ Supabase ส่วน `DIRECT_URL` ใช้ Direct connection หรือ Session pooler สำหรับ migration
 3. ตั้ง `JWT_SECRET` เป็นค่าสุ่มอย่างน้อย 32 bytes และรหัสผ่านบัญชีแรกอย่างน้อย 12 ตัวอักษร เก็บ secret นี้คงที่ระหว่าง restart
-4. `UPLOAD_DIR` ต้องเป็น absolute path ที่เขียนได้และอยู่นอก `public/` กับ `out/` เช่น `C:/hospital-data/documents` หรือ `/var/lib/hospital/documents`
+4. ตั้ง `UPLOAD_DIR` เมื่อต้องการใช้งานอัปโหลด/ดาวน์โหลด PDF โดยเป็น absolute path ที่เขียนได้และอยู่นอก `public/` กับ `out/` เช่น `C:/hospital-data/documents` หรือ `/var/lib/hospital/documents` การสร้างบัญชีและล็อกอินไม่บังคับค่านี้
 5. รันคำสั่งด้านล่างจากโฟลเดอร์โปรเจกต์
 
 ```sh
@@ -37,6 +37,8 @@ npm run dev
 
 ## Build และ Deploy
 
+ตรวจความพร้อมก่อนด้วย `npm run doctor` คำสั่งนี้อ่านสถานะฐานข้อมูล บัญชี โฟลเดอร์ PDF และ ping Cloudinary โดยไม่แสดงรหัสผ่าน หาก Supabase แจ้ง tenant/user not found ให้คัดลอก Session Pooler จากหน้า Connect ใหม่ ตรวจชื่อ host กับ `postgres.<project-ref>` ให้เป็นโปรเจกต์เดียวกัน
+
 ```sh
 npm run test
 npm run typecheck
@@ -45,6 +47,8 @@ npm start
 ```
 
 ระบบนี้ต้องรันบน Node.js 20.19+/22.12+ พร้อมดิสก์ถาวรสำหรับ PDF เช่น VPS หรือเซิร์ฟเวอร์โรงพยาบาล และใช้ HTTPS ใน production เพราะ Cookie ตั้ง Secure
+
+มี Dockerfile และ compose.yaml สำหรับเซิร์ฟเวอร์ที่ใช้ Docker: กรอก `.env.local` แล้วรัน `docker compose build`, `docker compose run --rm web npm run db:setup`, และ `docker compose up -d` ตามลำดับ ระบบเก็บ PDF ใน volume `documents` และเปิดพอร์ตเฉพาะ localhost ให้ Reverse Proxy ที่มี HTTPS ส่งเข้าพอร์ต 3000 ตั้ง `APP_ORIGIN` เป็นโดเมนจริงด้วย ไฟล์ env ไม่ถูกคัดลอกเข้า image
 
 โค้ดส่วนหลังบ้านไม่ได้เป็น static export แล้ว จึงไม่สามารถนำ `out/` เก่าไปใช้เป็น backend ได้ ต้นแบบบน Sites เดิมยังเป็นหน้าบ้านเวอร์ชันก่อนหน้า การใช้ Vercel แบบ serverless ต้องเปลี่ยนตัวเก็บ PDF เป็น Object Storage และปรับเป็น direct upload ก่อน เนื่องจากดิสก์ไม่ถาวรและมีข้อจำกัดขนาด request/response
 

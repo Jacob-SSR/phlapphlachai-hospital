@@ -3,6 +3,7 @@
   border-bottom: 1px solid #bfdbcc;
   padding: 12px 0;
 }
+.directions-button{text-decoration:none}
 .staff-bar .container {
   display: flex;
   gap: 16px;

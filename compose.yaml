@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env.local
+    environment:
+      UPLOAD_DIR: /app/data/documents
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - documents:/app/data/documents
+volumes:
+  documents:

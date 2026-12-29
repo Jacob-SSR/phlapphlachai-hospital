@@ -36,7 +36,7 @@ export function DocumentList({
       (year === "ทั้งหมด" || String(i.fiscal_year) === year) &&
       (i.title + i.category + i.body)
         .toLowerCase()
-        .includes(query.toLowerCase()),
+        .includes(query.trim().toLowerCase()),
   );
   return (
     <>
