@@ -48,7 +48,7 @@ async function main() {
   }
   console.log(`พบ PDF ${documents.length} ไฟล์ ใน ${new Set(documents.map(d => d.category)).size} หมวด`);
   if (!apply) {
-    console.log("ตรวจไฟล์เท่านั้น หากต้องการนำเข้าเป็นฉบับร่าง ให้ใช้ --apply");
+    console.log("ตรวจไฟล์เท่านั้น หากต้องการนำเข้าและเผยแพร่ ให้ใช้ --apply");
     return;
   }
   const connectionString = process.env.DATABASE_URL;
@@ -85,7 +85,7 @@ async function main() {
           const item = await tx.content.create({
             data: {
               kind: "ita", title: doc.title, category: doc.category, fiscalYear: 2569,
-              body: "", published: false, authorId, fileId: media.id,
+              body: "", published: true, publishedAt: new Date(), authorId, fileId: media.id,
             },
           });
           await tx.auditLog.create({
@@ -98,7 +98,7 @@ async function main() {
         throw error;
       }
     }
-    console.log(`นำเข้า ${imported} ฉบับร่าง ข้ามรายการเดิม ${skipped} รายการ`);
+    console.log(`นำเข้า ${imported} รายการเผยแพร่ ข้ามรายการเดิม ${skipped} รายการ`);
   } finally {
     await db.$disconnect();
   }

@@ -30,7 +30,7 @@ export default function ContentEditor({ kind, item, onClose, onSaved }: Props) {
     [year, setYear] = useState(
       String(item?.fiscal_year ?? new Date().getFullYear() + 543),
     ),
-    [published, setPublished] = useState(item?.published ?? false);
+    [published, setPublished] = useState(item?.published ?? (kind === "ita"));
   const [image, setImage] = useState<File | null>(null),
     [pdf, setPdf] = useState<File | null>(null),
     [imageId, setImageId] = useState(item?.image_id ?? null),
