@@ -9,13 +9,6 @@ import {
   Stethoscope,
 } from "lucide-react";
 import type { Content } from "@/lib/content";
-const itaFolders = [
-  {
-    title: "ITA 2026",
-    year: "2569",
-    url: "https://drive.google.com/drive/folders/1VVOaR0yNq4kyphIns5mQvDqb9fQnz7wU",
-  },
-];
 
 export function DocumentList({
   items,
@@ -29,13 +22,15 @@ export function DocumentList({
   onDownload: (item: Content) => void;
 }) {
   const [query, setQuery] = useState(""),
-    [year, setYear] = useState("ทั้งหมด");
+    [year, setYear] = useState("ทั้งหมด"),
+    [category, setCategory] = useState("ทั้งหมด");
+  const categories = Array.from(new Set(items.map((item) => item.category).filter(Boolean)))
+    .sort((a, b) => a.localeCompare(b, "th", { numeric: true }));
   const years = Array.from(
     new Set(
-      [
-        ...items.map((i) => String(i.fiscal_year)).filter((y) => y !== "null" && y !== "undefined"),
-        ...itaFolders.map((folder) => folder.year),
-      ],
+      items
+        .map((i) => String(i.fiscal_year))
+        .filter((y) => y !== "null" && y !== "undefined"),
     ),
   )
     .sort()
@@ -43,17 +38,12 @@ export function DocumentList({
   const filtered = items.filter(
     (i) =>
       (year === "ทั้งหมด" || String(i.fiscal_year) === year) &&
+      (category === "ทั้งหมด" || i.category === category) &&
       (i.title + i.category + i.body)
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
-  const filteredFolders = itaFolders.filter(
-    (folder) =>
-      (year === "ทั้งหมด" || folder.year === year) &&
-      (folder.title + " " + folder.year + " Google Drive")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
+
   return (
     <>
       <div className="filters document-filters">
@@ -78,24 +68,15 @@ export function DocumentList({
             ))}
           </select>
         </label>
+        <label className="select-wrap">
+          <select aria-label="หมวดเอกสาร ITA" value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option>ทั้งหมด</option>
+            {categories.map((name) => <option key={name}>{name}</option>)}
+          </select>
+        </label>
       </div>
-      <p className="results">พบ {filtered.length + filteredFolders.length} รายการ</p>
+      <p className="results">พบ {filtered.length} เอกสาร</p>
       <div className="document-list">
-        {filteredFolders.map((folder) => (
-          <article className="document-row" key={folder.url}>
-            <span className="service-icon"><FileText /></span>
-            <div>
-              <small>ปีงบประมาณ {folder.year} · Google Drive</small>
-              <h3>{folder.title}</h3>
-              <p>รวมเอกสาร ITA</p>
-            </div>
-            <div className="document-actions">
-              <a className="primary" href={folder.url} target="_blank" rel="noopener noreferrer">
-                เปิดโฟลเดอร์ <ExternalLink size={16} />
-              </a>
-            </div>
-          </article>
-        ))}
         {filtered.map((item) => (
           <article className="document-row" key={item.id}>
             <span className="service-icon">
@@ -132,12 +113,14 @@ export function DocumentList({
           </article>
         ))}
       </div>
-      {!filtered.length && !filteredFolders.length && (
+      {!filtered.length && (
         <div className="empty">
           <FileText />
-          <h3>ไม่พบเอกสารที่ค้นหา</h3>
+          <h3>{items.length ? "ไม่พบเอกสารที่ค้นหา" : "ยังไม่มีเอกสารเผยแพร่"}</h3>
           <p>
-            ลองเปลี่ยนคำค้นหรือปีงบประมาณ
+            {items.length
+              ? "ลองเปลี่ยนคำค้นหรือปีงบประมาณ"
+              : "เอกสารที่เผยแพร่จะแสดงที่นี่ พร้อมปีงบประมาณและไฟล์ดาวน์โหลด"}
           </p>
         </div>
       )}
