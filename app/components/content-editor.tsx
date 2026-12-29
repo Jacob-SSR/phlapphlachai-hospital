@@ -20,7 +20,7 @@ export default function ContentEditor({ kind, item, onClose, onSaved }: Props) {
     [category, setCategory] = useState(
       item?.category ||
         (kind === "news"
-          ? categories[0]
+          ? "ข่าวสาร"
           : kind === "link"
             ? "สำหรับประชาชน"
             : "ข้อมูลทั่วไป"),
@@ -183,7 +183,9 @@ export default function ContentEditor({ kind, item, onClose, onSaved }: Props) {
                   onChange={(e) => setCategory(e.target.value)}
                 >
                   {(kind === "news"
-                    ? categories
+                    ? item?.category && !categories.includes(item.category)
+                      ? [item.category, ...categories]
+                      : categories
                     : ["สำหรับประชาชน", "สำหรับบุคลากร", "หน่วยงานที่เกี่ยวข้อง"]
                   ).map((c) => (
                     <option key={c}>{c}</option>

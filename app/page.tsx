@@ -108,6 +108,9 @@ export default function Home() {
     (row) => row.published || (isStaff && showDrafts),
   );
   const allNews = visible.filter((row) => row.kind === "news");
+  const newsCategories = Array.from(
+    new Set([...categories, ...allNews.map((item) => item.category).filter(Boolean)]),
+  );
   const openNews = (item: Content) =>
     setModal({
       title: item.title,
@@ -647,7 +650,7 @@ export default function Home() {
                           value={category}
                           onChange={(e) => setCategory(e.target.value)}
                         >
-                          {["ทั้งหมด", ...categories].map((c) => (
+                          {["ทั้งหมด", ...newsCategories].map((c) => (
                             <option key={c}>{c}</option>
                           ))}
                         </select>
