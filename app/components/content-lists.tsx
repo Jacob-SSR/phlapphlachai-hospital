@@ -9,6 +9,14 @@ import {
   Stethoscope,
 } from "lucide-react";
 import type { Content } from "@/lib/content";
+const itaFolders = [
+  {
+    title: "ITA 2026",
+    year: "2569",
+    url: "https://drive.google.com/drive/folders/1VVOaR0yNq4kyphIns5mQvDqb9fQnz7wU",
+  },
+];
+
 export function DocumentList({
   items,
   staff,
@@ -24,9 +32,10 @@ export function DocumentList({
     [year, setYear] = useState("ทั้งหมด");
   const years = Array.from(
     new Set(
-      items
-        .map((i) => String(i.fiscal_year))
-        .filter((y) => y !== "null" && y !== "undefined"),
+      [
+        ...items.map((i) => String(i.fiscal_year)).filter((y) => y !== "null" && y !== "undefined"),
+        ...itaFolders.map((folder) => folder.year),
+      ],
     ),
   )
     .sort()
@@ -35,6 +44,13 @@ export function DocumentList({
     (i) =>
       (year === "ทั้งหมด" || String(i.fiscal_year) === year) &&
       (i.title + i.category + i.body)
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  const filteredFolders = itaFolders.filter(
+    (folder) =>
+      (year === "ทั้งหมด" || folder.year === year) &&
+      (folder.title + " " + folder.year + " Google Drive")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
@@ -63,8 +79,23 @@ export function DocumentList({
           </select>
         </label>
       </div>
-      <p className="results">พบ {filtered.length} เอกสาร</p>
+      <p className="results">พบ {filtered.length + filteredFolders.length} รายการ</p>
       <div className="document-list">
+        {filteredFolders.map((folder) => (
+          <article className="document-row" key={folder.url}>
+            <span className="service-icon"><FileText /></span>
+            <div>
+              <small>ปีงบประมาณ {folder.year} · Google Drive</small>
+              <h3>{folder.title}</h3>
+              <p>รวมเอกสาร ITA</p>
+            </div>
+            <div className="document-actions">
+              <a className="primary" href={folder.url} target="_blank" rel="noopener noreferrer">
+                เปิดโฟลเดอร์ <ExternalLink size={16} />
+              </a>
+            </div>
+          </article>
+        ))}
         {filtered.map((item) => (
           <article className="document-row" key={item.id}>
             <span className="service-icon">
@@ -101,14 +132,12 @@ export function DocumentList({
           </article>
         ))}
       </div>
-      {!filtered.length && (
+      {!filtered.length && !filteredFolders.length && (
         <div className="empty">
           <FileText />
-          <h3>{items.length ? "ไม่พบเอกสารที่ค้นหา" : "ยังไม่มีเอกสารเผยแพร่"}</h3>
+          <h3>ไม่พบเอกสารที่ค้นหา</h3>
           <p>
-            {items.length
-              ? "ลองเปลี่ยนคำค้นหรือปีงบประมาณ"
-              : "เอกสารที่เผยแพร่จะแสดงที่นี่ พร้อมปีงบประมาณและไฟล์ดาวน์โหลด"}
+            ลองเปลี่ยนคำค้นหรือปีงบประมาณ
           </p>
         </div>
       )}
