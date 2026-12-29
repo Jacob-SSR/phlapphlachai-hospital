@@ -3,7 +3,7 @@ import { PrismaClient } from "../generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword } from "../lib/auth-core.mjs";
 import { accountIdentity } from "../lib/login-identity.mjs";
-import { mkdir } from "node:fs/promises";
+import { SetupError, setupErrorMessage } from "./setup-errors.mjs";
 loadEnvConfig(process.cwd());
 async function main() {
   const {
@@ -12,23 +12,28 @@ async function main() {
     ADMIN_USERNAME,
     ADMIN_EMAIL,
     ADMIN_PASSWORD,
-    UPLOAD_DIR,
   } = process.env;
   const missing = Object.entries({
     DATABASE_URL,
     JWT_SECRET,
     ADMIN_USERNAME,
     ADMIN_PASSWORD,
-    UPLOAD_DIR,
   })
     .filter(([, v]) => !v)
     .map(([k]) => k);
-  if (missing.length) throw Error("กรุณาตั้งค่า: " + missing.join(", "));
+  if (missing.length) throw new SetupError("กรุณาตั้งค่า: " + missing.join(", "));
   if (Buffer.byteLength(JWT_SECRET!) < 32)
-    throw Error("JWT_SECRET ต้องยาวอย่างน้อย 32 bytes");
-  const passwordHash = await hashPassword(ADMIN_PASSWORD!),
-    { username, email } = accountIdentity(ADMIN_USERNAME, ADMIN_EMAIL);
-  await mkdir(UPLOAD_DIR!, { recursive: true });
+    throw new SetupError("JWT_SECRET ต้องยาวอย่างน้อย 32 bytes");
+  let passwordHash: string, account: { username: string; email: string | null };
+  try {
+    passwordHash = await hashPassword(ADMIN_PASSWORD!);
+    account = accountIdentity(ADMIN_USERNAME, ADMIN_EMAIL);
+  } catch (error) {
+    throw new SetupError(
+      error instanceof Error ? error.message : "ข้อมูลบัญชีไม่ถูกต้อง",
+    );
+  }
+  const { username, email } = account;
   const db = new PrismaClient({
     adapter: new PrismaPg({ connectionString: DATABASE_URL }),
   });
@@ -55,9 +60,7 @@ async function main() {
     await db.$disconnect();
   }
 }
-main().catch(() => {
-  console.error(
-    "ตั้งค่าบัญชีไม่สำเร็จ ตรวจ env, migration และการเชื่อมฐานข้อมูล โดยไม่ต้องส่งรหัสลับในแชต",
-  );
+main().catch((error) => {
+  console.error("ตั้งค่าบัญชีไม่สำเร็จ: " + setupErrorMessage(error));
   process.exitCode = 1;
 });

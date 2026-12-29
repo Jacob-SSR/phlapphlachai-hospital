@@ -31,7 +31,8 @@ import {
   Heart,
   ClipboardCheck,
 } from "lucide-react";
-import { categories, demoNews, type Content } from "@/lib/content";
+import { categories, type Content } from "@/lib/content";
+import { hospitalLocation } from "@/lib/location.mjs";
 import { useContent } from "@/lib/use-content";
 import { apiFetch } from "@/lib/api";
 import { downloadPdf } from "@/lib/media";
@@ -81,6 +82,10 @@ const services = [
   { icon: Mortar, title: "แพทย์แผนไทย", text: "ข้อมูลบริการด้านแพทย์แผนไทย" },
 ];
 export default function Home() {
+  const hospitalCoordinates = hospitalLocation(
+    process.env.NEXT_PUBLIC_HOSPITAL_LAT,
+    process.env.NEXT_PUBLIC_HOSPITAL_LNG,
+  );
   const [view, setView] = useState<View>("home"),
     [mobile, setMobile] = useState(false),
     [query, setQuery] = useState(""),
@@ -102,9 +107,10 @@ export default function Home() {
   const visible = data.rows.filter(
     (row) => row.published || (isStaff && showDrafts),
   );
-  const allNews = data.configured
-    ? visible.filter((row) => row.kind === "news")
-    : demoNews;
+  const allNews = visible.filter((row) => row.kind === "news");
+  const newsCategories = Array.from(
+    new Set([...categories, ...allNews.map((item) => item.category).filter(Boolean)]),
+  );
   const openNews = (item: Content) =>
     setModal({
       title: item.title,
@@ -173,7 +179,7 @@ export default function Home() {
   const news = allNews.filter(
     (n) =>
       (category === "ทั้งหมด" || n.category === category) &&
-      (n.title + n.body + n.category).includes(query),
+      (n.title + " " + n.body + " " + n.category).toLocaleLowerCase("th-TH").includes(query.trim().toLocaleLowerCase("th-TH")),
   );
   const newsCard = (n: Content, i: number) => (
     <article className="news-card" key={n.id}>
@@ -484,7 +490,7 @@ export default function Home() {
                 <div className="news-grid">
                   {allNews.slice(0, 3).map(newsCard)}
                 </div>
-                {data.configured && !allNews.length && !data.loading && (
+                {!allNews.length && !data.loading && (
                   <p className="staff-empty">ยังไม่มีข่าวที่เผยแพร่</p>
                 )}
               </div>
@@ -509,38 +515,70 @@ export default function Home() {
                         icon: MapPin,
                         title: "ที่ตั้งโรงพยาบาล",
                         value: process.env.NEXT_PUBLIC_HOSPITAL_ADDRESS,
+                        href: undefined,
                       },
                       {
                         icon: Phone,
                         title: "โทรศัพท์",
                         value: process.env.NEXT_PUBLIC_HOSPITAL_PHONE,
+                        href: process.env.NEXT_PUBLIC_HOSPITAL_PHONE
+                          ? "tel:" +
+                            process.env.NEXT_PUBLIC_HOSPITAL_PHONE.replace(
+                              /[^+0-9]/g,
+                              "",
+                            )
+                          : undefined,
                       },
                       {
                         icon: Mail,
                         title: "อีเมล",
                         value: process.env.NEXT_PUBLIC_HOSPITAL_EMAIL,
+                        href: process.env.NEXT_PUBLIC_HOSPITAL_EMAIL
+                          ? "mailto:" + process.env.NEXT_PUBLIC_HOSPITAL_EMAIL
+                          : undefined,
                       },
                     ].map((c) => (
                       <div className="contact-row" key={c.title}>
                         <c.icon size={21} />
                         <div>
                           <strong>{c.title}</strong>
-                          <p>{c.value || "อยู่ระหว่างยืนยันข้อมูล"}</p>
+                          <p>
+                            {c.value ? (
+                              c.href ? (
+                                <a href={c.href}>{c.value}</a>
+                              ) : (
+                                c.value
+                              )
+                            ) : (
+                              "อยู่ระหว่างยืนยันข้อมูล"
+                            )}
+                          </p>
                         </div>
                       </div>
                     ))}
                     <div className="contact-notice">
                       <ShieldCheck size={18} />
-                      <span>ข้อมูลติดต่ออยู่ระหว่างตรวจสอบ</span>
+                      <span>ตรวจสอบรายละเอียดบริการก่อนเดินทาง</span>
                     </div>
-                    <button
-                      className="primary directions-button"
-                      onClick={() =>
-                        info("ดูเส้นทาง", "จะเปิดเส้นทางได้เมื่อยืนยันพิกัดโรงพยาบาลแล้ว")
-                      }
-                    >
-                      ดูเส้นทาง
-                    </button>
+                    {hospitalCoordinates ? (
+                      <a
+                        className="primary directions-button"
+                        href={hospitalCoordinates.directionsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        ดูเส้นทาง
+                      </a>
+                    ) : (
+                      <button
+                        className="primary directions-button"
+                        onClick={() =>
+                          info("ดูเส้นทาง", "จะเปิดเส้นทางได้เมื่อยืนยันพิกัดโรงพยาบาลแล้ว")
+                        }
+                      >
+                        ดูเส้นทาง
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -612,7 +650,7 @@ export default function Home() {
                           value={category}
                           onChange={(e) => setCategory(e.target.value)}
                         >
-                          {["ทั้งหมด", ...categories].map((c) => (
+                          {["ทั้งหมด", ...newsCategories].map((c) => (
                             <option key={c}>{c}</option>
                           ))}
                         </select>
@@ -621,23 +659,25 @@ export default function Home() {
                     </div>
                     <p className="results">
                       พบ {news.length} รายการ{" "}
-                      {data.configured ? "" : "· เนื้อหาตัวอย่างสำหรับตรวจรูปแบบ"}
+                      
                     </p>
                     <div className="news-grid">{news.map(newsCard)}</div>
                     {!news.length && (
                       <div className="empty">
                         <Search />
-                        <h2>ไม่พบข่าวที่ค้นหา</h2>
-                        <p>ลองเปลี่ยนคำค้นหรือเลือกหมวดหมู่ทั้งหมด</p>
-                        <button
-                          className="secondary"
-                          onClick={() => {
-                            setQuery("");
-                            setCategory("ทั้งหมด");
-                          }}
-                        >
-                          ล้างตัวกรอง
-                        </button>
+                        <h2>{allNews.length ? "ไม่พบข่าวที่ค้นหา" : "ยังไม่มีข่าวที่เผยแพร่"}</h2>
+                        <p>{allNews.length ? "ลองเปลี่ยนคำค้นหรือเลือกหมวดหมู่ทั้งหมด" : "ข่าวประชาสัมพันธ์จะแสดงเมื่อมีการเผยแพร่"}</p>
+                        {(query || category !== "ทั้งหมด") && (
+                          <button
+                            className="secondary"
+                            onClick={() => {
+                              setQuery("");
+                              setCategory("ทั้งหมด");
+                            }}
+                          >
+                            ล้างตัวกรอง
+                          </button>
+                        )}
                       </div>
                     )}
                   </>

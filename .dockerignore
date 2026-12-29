@@ -1,0 +1,12 @@
+.git
+.next
+node_modules
+generated
+.env
+.env.*
+!.env.example
+data
+uploads
+out
+*.tar.gz
+*.tsbuildinfo

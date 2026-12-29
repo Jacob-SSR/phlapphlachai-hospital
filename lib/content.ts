@@ -18,7 +18,7 @@ export type Content = {
   file_id?: string | null;
   version?: number;
 };
-export const categories = ["ข่าวสารโรงพยาบาล", "กิจกรรมเพื่อชุมชน", "ความรู้สุขภาพ"];
+export const categories = ["สมัครงาน", "ประชาสัมพันธ์", "ข่าวสาร", "จัดซื้อจัดจ้าง"];
 export const demoNews: Content[] = [
   {
     id: "demo-1",

@@ -13,12 +13,14 @@ type Props = {
 };
 export default function ContentEditor({ kind, item, onClose, onSaved }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const imageInput = useRef<HTMLInputElement>(null);
+  const pdfInput = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(item?.title ?? ""),
     [body, setBody] = useState(item?.body ?? ""),
     [category, setCategory] = useState(
       item?.category ||
         (kind === "news"
-          ? categories[0]
+          ? "ข่าวสาร"
           : kind === "link"
             ? "สำหรับประชาชน"
             : "ข้อมูลทั่วไป"),
@@ -181,7 +183,9 @@ export default function ContentEditor({ kind, item, onClose, onSaved }: Props) {
                   onChange={(e) => setCategory(e.target.value)}
                 >
                   {(kind === "news"
-                    ? categories
+                    ? item?.category && !categories.includes(item.category)
+                      ? [item.category, ...categories]
+                      : categories
                     : ["สำหรับประชาชน", "สำหรับบุคลากร", "หน่วยงานที่เกี่ยวข้อง"]
                   ).map((c) => (
                     <option key={c}>{c}</option>
@@ -242,12 +246,14 @@ export default function ContentEditor({ kind, item, onClose, onSaved }: Props) {
                     <label>
                       <Upload size={18} /> รูปประกอบข่าว
                       <input
+                        ref={imageInput}
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         onChange={(e) => setImage(e.target.files?.[0] ?? null)}
                       />
                     </label>
                     <small>JPEG / PNG / WebP ไม่เกิน 3 MB</small>
+                    {image && <p className="attached-name">{image.name}</p>}
                     {imageUrl && !image && (
                       <img src={imageUrl} alt="รูปประกอบข่าวที่แนบ" />
                     )}
@@ -257,6 +263,7 @@ export default function ContentEditor({ kind, item, onClose, onSaved }: Props) {
                         className="text-link"
                         onClick={() => {
                           setImage(null);
+                          if (imageInput.current) imageInput.current.value = "";
                           setImageId(null);
                           setImageUrl(null);
                         }}
@@ -270,12 +277,14 @@ export default function ContentEditor({ kind, item, onClose, onSaved }: Props) {
                   <label>
                     <FileText size={18} /> เอกสาร PDF
                     <input
+                      ref={pdfInput}
                       type="file"
                       accept="application/pdf,.pdf"
                       onChange={(e) => setPdf(e.target.files?.[0] ?? null)}
                     />
                   </label>
                   <small>PDF ไม่เกิน 20 MB</small>
+                  {pdf && <p className="attached-name">{pdf.name}</p>}
                   {fileName && !pdf && (
                     <p className="attached-name">{fileName}</p>
                   )}
@@ -285,6 +294,7 @@ export default function ContentEditor({ kind, item, onClose, onSaved }: Props) {
                       className="text-link"
                       onClick={() => {
                         setPdf(null);
+                        if (pdfInput.current) pdfInput.current.value = "";
                         setFileId(null);
                         setFileName(null);
                       }}
