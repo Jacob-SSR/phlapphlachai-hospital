@@ -5,6 +5,7 @@ import { apiFetch } from "@/lib/api";
 import { uploadImage, uploadPdf } from "@/lib/media";
 import { validateContent } from "@/lib/validation.mjs";
 import { categories, type Content } from "@/lib/content";
+import { linkCategories, legacyLinkCategories } from "@/lib/link-categories";
 type Props = {
   kind: Content["kind"];
   item: Content | null;
@@ -192,7 +193,7 @@ export default function ContentEditor({ kind, item, onClose, onSaved }: Props) {
                     ? item?.category && !categories.includes(item.category)
                       ? [item.category, ...categories]
                       : categories
-                    : ["สำหรับประชาชน", "สำหรับบุคลากร", "หน่วยงานที่เกี่ยวข้อง"]
+                    : [...new Set([...linkCategories, ...legacyLinkCategories, ...(item?.category ? [item.category] : [])])]
                   ).map((c) => (
                     <option key={c}>{c}</option>
                   ))}
