@@ -422,3 +422,32 @@
     font-size: 15px;
   }
 }
+
+.news-topics {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0 12px;
+  margin: 0 0 22px;
+  border-bottom: 1px solid #d2e5e2;
+}
+.news-topics button {
+  flex: 0 0 auto;
+  border: 1px solid #d2e5e2;
+  border-radius: 6px 6px 0 0;
+  padding: 10px 16px;
+  background: #f1f6f5;
+  color: #325750;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.news-topics button[aria-pressed="true"] {
+  background: #00796b;
+  border-color: #00796b;
+  color: #fff;
+}
+.news-topics button:focus-visible {
+  outline: 3px solid #00796b;
+  outline-offset: 2px;
+}

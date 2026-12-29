@@ -10,7 +10,6 @@ import {
   ArrowUpRight,
   CalendarDays,
   Check,
-  ChevronDown,
   ClipboardList,
   Clock,
   FileText,
@@ -81,6 +80,31 @@ const services = [
   { icon: HeartPulse, title: "ส่งเสริมสุขภาพ", text: "ข้อมูลการดูแลและส่งเสริมสุขภาพ" },
   { icon: Mortar, title: "แพทย์แผนไทย", text: "ข้อมูลบริการด้านแพทย์แผนไทย" },
 ];
+function NewsTopics({
+  topics,
+  selected,
+  onSelect,
+}: {
+  topics: string[];
+  selected: string;
+  onSelect: (topic: string) => void;
+}) {
+  return (
+    <div className="news-topics" role="group" aria-label="หัวข้อข่าว">
+      {["ทั้งหมด", ...topics].map((topic) => (
+        <button
+          key={topic}
+          type="button"
+          aria-pressed={selected === topic}
+          onClick={() => onSelect(topic)}
+        >
+          {topic}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function Home() {
   const hospitalCoordinates = hospitalLocation(
     process.env.NEXT_PUBLIC_HOSPITAL_LAT,
@@ -90,6 +114,7 @@ export default function Home() {
     [mobile, setMobile] = useState(false),
     [query, setQuery] = useState(""),
     [category, setCategory] = useState("ทั้งหมด"),
+    [homeCategory, setHomeCategory] = useState("ทั้งหมด"),
     [modal, setModal] = useState<{
       title: string;
       body: string;
@@ -492,10 +517,14 @@ export default function Home() {
                     ดูข่าวสารทั้งหมด <ArrowUpRight size={18} />
                   </button>
                 </div>
+                <NewsTopics topics={newsCategories} selected={homeCategory} onSelect={setHomeCategory} />
                 <div className="news-grid">
-                  {allNews.slice(0, 3).map(newsCard)}
+                  {allNews
+                    .filter((item) => homeCategory === "ทั้งหมด" || item.category === homeCategory)
+                    .slice(0, 3)
+                    .map(newsCard)}
                 </div>
-                {!allNews.length && !data.loading && (
+                {!allNews.some((item) => homeCategory === "ทั้งหมด" || item.category === homeCategory) && !data.loading && (
                   <p className="staff-empty">ยังไม่มีข่าวที่เผยแพร่</p>
                 )}
               </div>
@@ -617,7 +646,7 @@ export default function Home() {
                 </span>
                 <h1>
                   {view === "news"
-                    ? "ประชาสัมพันธ์"
+                    ? "ข่าวประกาศ"
                     : view === "ita"
                       ? "ข้อมูลและเอกสาร ITA"
                       : view === "links"
@@ -639,6 +668,7 @@ export default function Home() {
               <div className="container">
                 {view === "news" ? (
                   <>
+                    <NewsTopics topics={newsCategories} selected={category} onSelect={setCategory} />
                     <div className="filters">
                       <label className="search">
                         <Search size={19} />
@@ -649,18 +679,7 @@ export default function Home() {
                           onChange={(e) => setQuery(e.target.value)}
                         />
                       </label>
-                      <label className="select-wrap">
-                        <select
-                          aria-label="หมวดหมู่ข่าว"
-                          value={category}
-                          onChange={(e) => setCategory(e.target.value)}
-                        >
-                          {["ทั้งหมด", ...newsCategories].map((c) => (
-                            <option key={c}>{c}</option>
-                          ))}
-                        </select>
-                        <ChevronDown size={17} />
-                      </label>
+
                     </div>
                     <p className="results">
                       พบ {news.length} รายการ{" "}
