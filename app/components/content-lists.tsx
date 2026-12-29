@@ -2,6 +2,8 @@
 import { useState } from "react";
 import {
   FileText,
+  Folder,
+  ChevronDown,
   Link as LinkIcon,
   Search,
   ExternalLink,
@@ -44,6 +46,27 @@ export function DocumentList({
         .includes(query.trim().toLowerCase()),
   );
 
+  const grouped = new Map<string, {
+    key: string;
+    year: number | null;
+    category: string;
+    items: Content[];
+  }>();
+  for (const item of filtered) {
+    const groupYear = item.fiscal_year ?? null;
+    const groupCategory = item.category || "เอกสารทั่วไป";
+    const key = JSON.stringify([groupYear, groupCategory]);
+    const group = grouped.get(key) ?? {
+      key, year: groupYear, category: groupCategory, items: [],
+    };
+    group.items.push(item);
+    grouped.set(key, group);
+  }
+  const groups = Array.from(grouped.values()).sort(
+    (a, b) => (b.year ?? 0) - (a.year ?? 0) ||
+      a.category.localeCompare(b.category, "th", { numeric: true }),
+  );
+
   return (
     <>
       <div className="filters document-filters">
@@ -77,7 +100,22 @@ export function DocumentList({
       </div>
       <p className="results">พบ {filtered.length} เอกสาร</p>
       <div className="document-list">
-        {filtered.map((item) => (
+        {groups.map((group) => (
+          <details
+            className="ita-group"
+            key={group.key + ":" + Boolean(query.trim())}
+            open={query.trim() ? true : undefined}
+          >
+            <summary>
+              <span className="service-icon"><Folder /></span>
+              <span className="ita-group-title">
+                <strong>{group.category}</strong>
+                <small>{group.year ? `ปีงบประมาณ ${group.year} · ` : ""}{group.items.length} เอกสาร</small>
+              </span>
+              <ChevronDown className="ita-group-chevron" size={20} />
+            </summary>
+            <div className="ita-group-items">
+              {group.items.map((item) => (
           <article className="document-row" key={item.id}>
             <span className="service-icon">
               <FileText />
@@ -111,6 +149,9 @@ export function DocumentList({
               )}
             </div>
           </article>
+              ))}
+            </div>
+          </details>
         ))}
       </div>
       {!filtered.length && (
