@@ -12,6 +12,7 @@
     "staff:add": "tsx scripts/add-staff.ts",
     "doctor": "tsx scripts/doctor.ts",
     "ita:import:2569": "tsx scripts/import-ita-2569.ts",
+    "ita:publish:2569": "tsx scripts/publish-ita-2569.ts",
     "test:integration": "tsx scripts/verify-integration.ts",
     "test": "node --test tests/*.test.mjs"
   },
