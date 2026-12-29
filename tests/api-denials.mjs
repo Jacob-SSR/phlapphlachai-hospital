@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 const base = process.env.TEST_BASE_URL || "http://127.0.0.1:3100";
 const checks = [
+  ["GET", "/api/users", 401, {}],
+  ["POST", "/api/users", 401, { Origin: base }],
+  ["PATCH", "/api/users/00000000-0000-4000-8000-000000000000", 401, { Origin: base }],
   ["GET", "/api/session", 401, {}],
   ["POST", "/api/content", 401, { Origin: base }],
   [

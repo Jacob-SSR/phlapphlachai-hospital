@@ -329,6 +329,11 @@ export default function Home() {
               <button onClick={() => setEditor({ kind: "link", item: null })}>
                 เพิ่มลิงก์
               </button>
+              {data.role === "admin" && (
+                <button onClick={() => location.assign("/admin/users")}>
+                  จัดการผู้ใช้
+                </button>
+              )}
             </div>
             <label className="staff-view-toggle">
               <input
