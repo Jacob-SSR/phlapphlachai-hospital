@@ -13,6 +13,7 @@ type Props = {
 };
 export default function ContentEditor({ kind, item, onClose, onSaved }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const deleteDialog = useRef<HTMLDialogElement>(null);
   const imageInput = useRef<HTMLInputElement>(null);
   const pdfInput = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(item?.title ?? ""),
@@ -45,6 +46,11 @@ export default function ContentEditor({ kind, item, onClose, onSaved }: Props) {
     el?.showModal();
     return () => el?.close();
   }, []);
+  useEffect(() => {
+    const el = deleteDialog.current;
+    if (confirmDelete && el && !el.open) el.showModal();
+    return () => el?.close();
+  }, [confirmDelete]);
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -347,28 +353,40 @@ export default function ContentEditor({ kind, item, onClose, onSaved }: Props) {
         </fieldset>
       </form>
       {confirmDelete && (
-        <div className="delete-confirm" role="alert">
-          <strong>ยืนยันลบ “{item?.title}” หรือไม่?</strong>
-          <p>รายการจะถูกนำออกจากเว็บ ไฟล์ต้นฉบับยังเก็บไว้สำหรับการกู้คืน</p>
-          <div>
+        <dialog
+          ref={deleteDialog}
+          className="delete-dialog"
+          aria-labelledby="delete-dialog-title"
+          aria-describedby="delete-dialog-description"
+          onCancel={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!busy) setConfirmDelete(false);
+          }}
+        >
+          <strong id="delete-dialog-title">ยืนยันลบ “{item?.title}” หรือไม่?</strong>
+          <p id="delete-dialog-description">รายการจะถูกนำออกจากเว็บ ไฟล์ต้นฉบับยังเก็บไว้สำหรับการกู้คืน</p>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <div className="delete-dialog-actions">
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              autoFocus
+              onClick={() => { setError(""); setConfirmDelete(false); }}
+            >
+              เก็บรายการไว้
+            </button>
             <button
               type="button"
               className="danger-button"
               disabled={busy}
               onClick={remove}
             >
-              ยืนยันลบ
-            </button>
-            <button
-              type="button"
-              className="secondary"
-              disabled={busy}
-              onClick={() => setConfirmDelete(false)}
-            >
-              เก็บรายการไว้
+              {busy ? "กำลังลบ…" : "ยืนยันลบ"}
             </button>
           </div>
-        </div>
+        </dialog>
       )}
     </dialog>
   );
